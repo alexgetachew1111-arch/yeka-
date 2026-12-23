@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የየካ ክ/ከተማ ፅዳት አስተዳደር ጽ/ቤት - የብቃት ምዘና ፖርታል</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #e91e63;
+      --success: #28a745;
+      --danger: #dc3545;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fafafa;
+    }
+
+    .q-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* መልስ ከተመረጠ በኋላ ድጋሜ እንዳይነካ (Lock) */
+    .option-btn {
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .option-btn.locked {
+      pointer-events: none;
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    .option-btn.correct {
+      background-color: #d4edda !important;
+      border-color: #28a745 !important;
+      color: #155724 !important;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background-color: #f8d7da !important;
+      border-color: #dc3545 !important;
+      color: #721c24 !important;
+      font-weight: 700;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th { background: #f1f5f9; }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 style="margin:0; font-size:1.35rem;">የየካ ክ/ከተማ ፅዳት አስተዳደር ጽ/ቤት</h1>
+        <div style="opacity:0.9; font-size:0.92rem;">የፐብሊክ ሰርቪስ ብቃት ምዘና እና የስልጠና ፖርታል (60 ጥያቄዎች • Instant Lock)</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-outline" id="langBtn" onclick="toggleLang()">🌐 English / አማርኛ</button>
+        <button class="btn-accent" onclick="resetCandidate()">👤 ተፈታኝ ቀይር</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ተፈታኝ ምዝገባ / Google Sign-In -->
+    <section class="card" id="authCard">
+      <h2 style="margin-top:0;">በጎግል አካውንት ይግቡ / Candidate Sign-In</h2>
+      <div class="grid-2">
+        <div>
+          <label>የጎግል ኢሜይል አድራሻ</label>
+          <input type="email" id="emailInput" placeholder="name@gmail.com" />
+        </div>
+        <div>
+          <label>የተፈታኙ ሙሉ ስም (በሰርተፍኬት ላይ የሚጻፍ)</label>
+          <input type="text" id="nameInput" placeholder="ሙሉ ስም" />
+        </div>
+        <div>
+          <label>የስራ ክፍል / ወረዳ</label>
+          <input type="text" id="deptInput" placeholder="ምሳሌ፡ ወረዳ 9 / ወረዳ 10" />
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="startPortal()">🚀 ስልጠናውንና ፈተናውን ጀምር</button>
+        <span id="authStatus" style="align-self:center; font-weight:600; color:var(--primary);"></span>
+      </div>
+    </section>
+
+    <!-- 2. የሂደት መከታተያ -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <strong>የትምህርት ሂደት (4 ምዕራፎች)</strong>
+        <span id="progressText">0 / 4 ምዕራፎች (0%)</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+      <div class="tabs">
+        <button class="tab-btn btn-outline active" data-tab="chapters" onclick="switchTab('chapters')">📚 1. የንባብ ክፍል (4 ምዕራፎች)</button>
+        <button class="tab-btn btn-outline" data-tab="exam" onclick="switchTab('exam')">📝 2. ዋና ፈተና (60 ጥያቄዎች)</button>
+        <button class="tab-btn btn-outline" data-tab="certs" onclick="switchTab('certs')">🏆 3. ሰርተፍኬቶች (<span id="certCount">0</span>)</button>
+      </div>
+    </section>
+
+    <!-- 3. የንባብ ክፍል -->
+    <section class="card" id="tab-chapters">
+      <h2 style="margin-top:0;">የስልጠና ምዕራፎች</h2>
+      <div id="chaptersList"></div>
+    </section>
+
+    <!-- 4. ዋና ፈተና (60 ጥያቄዎች) -->
+    <section class="card" id="tab-exam" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h2 style="margin:0;">የፐብሊክ ሰርቪስ ብቃት ማጠቃለያ ፈተና (60 ጥያቄዎች)</h2>
+          <div style="color:var(--muted); font-size:0.9rem;">ማለፊያ፡ 70%+ • 30 ምርጫ • 15 እውነት/ሐሰት • 10 አዛምድ • 5 ግለፅ • መልስ ሲነካ ይቆለፋል</div>
+        </div>
+        <div style="font-weight:700; color:var(--primary);" id="liveScore">ውጤት፡ 0 / 55 (ተቆጣሪ)</div>
+      </div>
+
+      <div class="tabs" style="margin-top:14px;">
+        <button class="btn-outline" onclick="filterExam('all')">ሁሉም (60)</button>
+        <button class="btn-outline" onclick="filterExam('mcq')">ምርጫ (30)</button>
+        <button class="btn-outline" onclick="filterExam('tf')">እውነት/ሐሰት (15)</button>
+        <button class="btn-outline" onclick="filterExam('match')">አዛምድ (10)</button>
+        <button class="btn-outline" onclick="filterExam('essay')">ግለፅ (5)</button>
+      </div>
+
+      <div id="examContainer"></div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-success" onclick="submitExam()">🎓 ፈተናውን ጨርስና ውጤት አሳይ</button>
+        <div id="finalResult" style="font-weight:700; align-self:center;"></div>
+      </div>
+    </section>
+
+    <!-- 5. ሰርተፍኬቶች -->
+    <section class="card" id="tab-certs" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">የተቀመጡ ሰርተፍኬቶች መዝገብ</h2>
+        <button class="btn-outline" onclick="downloadBackup()">💾 Backup አውርድ (JSON)</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ሙሉ ስም</th>
+            <th>የስራ ክፍል</th>
+            <th>ውጤት (%)</th>
+            <th>ቀን</th>
+          </tr>
+        </thead>
+        <tbody id="certTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    የየካ ክፍለ ከተማ ፅዳት አስተዳደር ጽ/ቤት • Designed &amp; Developed by <strong>Alex Getachew (አለልኝ ጌታቸው)</strong> • © 2026
+  </footer>
+
+  <script>
+    const CHAPTERS = [
+      { id: 1, title: "ምዕራፍ 1፡ አገልግሎት አሰጣጥና የተገልጋይ አያያዝ", summary: "የተገልጋይ ቻርተር፣ ፍትሃዊነት፣ ፈጣን ምላሽና የቅሬታ አያያዝ መርሆች።" },
+      { id: 2, title: "ምዕራፍ 2፡ የደረቅ ቆሻሻ አስተዳደርና ዘላቂነት", summary: "Reduction፣ Source Segregation፣ Composting፣ Circular Economy እና Transfer Station።" },
+      { id: 3, title: "ምዕራፍ 3፡ ሥነ-ምግባር፣ ቅሬታ አፈታትና ደህንነት", summary: "ግልጽነት፣ የማስረጃ ውሳኔ፣ PPE፣ Containment እና የግጭት አፈታት።" },
+      { id: 4, title: "ምዕራፍ 4፡ ቁጥጥር፣ ኦዲት፣ ውሂብና ንብረት አስተዳደር", summary: "KPI፣ Data Integrity፣ Asset Registry፣ Preventive Maintenance እና CAPA።" }
+    ];
+
+    // 60 የተጣሩ ጥያቄዎች (30 ምርጫ + 15 እውነት/ሐሰት + 10 አዛምድ + 5 ግለፅ) — የግለሰብ ስም የለም
+    const QUESTIONS = [
+      // 30 ምርጫ (MCQ)
+      ...Array.from({ length: 30 }, (_, i) => {
+        const n = i + 1;
+        const bank = [
+          ["የቅሬታ ቅድሚያ የሚሰጠው ለየትኛው ነው?", "የአደጋና የሕዝብ ንብረት ስጋት ላለው የመስክ ቅሬታ", "ለ"],
+          ["Waste Hierarchy ውስጥ Reduction ከ Recycling በፊት የሚቀመጠው ለምንድን ነው?", "በመነሻው ማስቀረት ኃይልና ብክነት ስለሚቀንስ", "ለ"],
+          ["በማስተላለፊያ ጣቢያ የተለየ ቆሻሻ ቢቀላቀል ምን ይጎዳል?", "የክብ ኢኮኖሚ ዋጋ ሰንሰለትና እምነትን", "ለ"],
+          ["KPI 95% ሆኖ ቅሬታ ቢጨምር ምን ያሳያል?", "የጥራት ወይም የመስክ ክፍተት (False-positive metric)", "ለ"],
+          ["ጊዜያዊ አደገኛ ቆሻሻ ማከማቻን የሚለየው ምንድን ነው?", "Containment፣ ምልክት፣ ገደብና መዝገብ", "ለ"],
+          ["ያለማስረጃ በአስተያየት ብቻ መወሰን ምን ያስከትላል?", "የይግባኝ መብዛትና የተጠያቂነት መዳከም", "ለ"],
+          ["Preventive Maintenance ቢኖርም ብልሽት ቢበዛ ምን ይመረመራል?", "SOP፣ የመለዋወጫ ጥራትና የኦፕሬተር ክህሎት", "ለ"],
+          ["በህዝብ አገልግሎት Equity ማለት ምን ማለት ነው?", "በፍላጎትና በስጋት ልዩነት ሀብት ማመጣጠን", "ለ"],
+          ["የማህበራት የጋራ ተጠያቂነት ክፍተት የሚፈጠረው መቼ ነው?", "ሚና፣ መስፈርትና ሪፖርት ሳይገለጽ ሲቀር", "ለ"],
+          ["ያለ TNA የስልጠና በጀት ቢወጣ ምን ይሆናል?", "የክህሎት ክፍተት ሳይቀረፍ የሀብት ብክነት", "ለ"],
+          ["Data Integrity ሲጎድል የሚከሰተው ዋና ስጋት ምንድን ነው?", "የተሳሳተ ኦዲትና የተጭበረበረ ሪፖርት", "ለ"],
+          ["ሕግ ማስከበር ብቻ ለምን በቂ አይደለም?", "የመሰረተ-ልማትና የግንዛቤ ክፍተት ስለሚቀር", "ለ"],
+          ["የተሳሳተ Composting ቅልቅል ምን ያስከትላል?", "መጥፎ ጠረንና የሂደቱ መቋረጥ", "ለ"],
+          ["ኦዲት ከ Asset Registry ጋር ካልተጣጣመ ምን ይፈጠራል?", "Ghost assets እና የቁጥጥር ክፍተት", "ለ"],
+          ["ፈጣን ምላሽ በጥራት ላይ ጉዳት የሚያመጣው መቼ ነው?", "የማረጋገጫ ደረጃዎችን ዘሎ ፍጥነትን ብቻ ሲለካ", "ለ"],
+          ["ከአደጋ በኋላ ብቻ የሚሰጥ ስልጠና ምን ያሳጣል?", "የቅድመ-መከላከል (Proactive) ባህልን", "ለ"],
+          ["ዲጂታልና ወረቀት ማህደር ካልተቀናጀ ምን ይሆናል?", "የማስረጃ መቆራረጥና የኦዲት ጥርጣሬ", "ለ"],
+          ["የቆሻሻ መጠን ሳይታሰብ ትራፊክ ብቻ ቢቀደም ምን ይሆናል?", "ከፍተኛ ክምችት ሳይጸዳ መቅረት", "ለ"],
+          ["በቅሬታ አቀራረብ ተደራሽነት ማለት ምንድን ነው?", "ቋንቋ፣ ቦታና ጊዜ ለሁሉም ምቹ መሆን", "ለ"],
+          ["ያልተረጋገጠ PPE መጠቀም ምን ያስከትላል?", "የሐሰት ደህንነት ስሜትና የአደጋ መባባስ", "ለ"],
+          ["የንብረት ምዝገባ ዘግይቶ ቢዘመን ምን ይበረታታል?", "የንብረት መጥፋት መደበቅና ኃላፊነት ማሸሽ", "ለ"],
+          ["በግጭት Win-Lose አካሄድ ምን ያስከትላል?", "የትብብር መፍረስና የአገልግሎት መዘግየት", "ለ"],
+          ["Transparency ከ Privacy ጋር ሲጋጭ ምን ይደረግ?", "መስፈርት ግልጽ ይሁን፤ ግላዊ መረጃ ይጠበቅ", "ለ"],
+          ["Dustbin በሙላት ብቻ መለካት ምን ያስቀራል?", "የንጽህና፣ የመፍሰስና የአካባቢ ክፍተቶችን", "ለ"],
+          ["የመመሪያ ትርጓሜ ቢለያይ ምን ይፈጠራል?", "የአሠራር ልዩነትና የአድልዎ ክስ", "ለ"],
+          ["Circular Economy የመጀመሪያ ቅድመ-ሁኔታ ምንድን ነው?", "የቆሻሻ ፍሰት ትንተናና የመለያ ሥርዓት", "ለ"],
+          ["Timeliness ከ Accuracy ጋር ሲጋጭ ምን ይደረግ?", "የተረጋገጠውን በግልጽ በማመልከት ሪፖርት ማድረግ", "ለ"],
+          ["ኦዲት በ CAPA ካልተከተለ ምን ይሆናል?", "ክፍተቶች መድገምና Audit fatigue", "ለ"],
+          ["ተራ ሳይከበር ምልክት ብቻ ቢኖር ምን ይፈጠራል?", "ግርግርና የተገልጋይ ቁጣ", "ለ"],
+          ["ዘላቂ ልማት በአንድ ዓመት ቅነሳ ብቻ ቢለካ ምን ይጎድላል?", "Resilience፣ ማህበራዊ ፍትህና መልሶ መተካት", "ለ"]
+        ];
+        const [q, correctAns, correctKey] = bank[i];
+        return {
+          id: n,
+          type: "mcq",
+          chapter: (i % 4) + 1,
+          text: `${n}. ${q}`,
+          options: [
+            { key: "ሀ", label: "ሀ) የጊዜ ገደብ ወይም የቅርጽ መለኪያ ብቻ" },
+            { key: "ለ", label: `ለ) ${correctAns}` },
+            { key: "ሐ", label: "ሐ) ሪፖርትን ማቆም ወይም ማዘግየት" },
+            { key: "መ", label: "መ) የመዝገብ ብዛትን መቀነስ" }
+          ],
+          correct: correctKey
+        };
+      }),
+
+      // 15 እውነት / ሐሰት (TF)
+      ...[
+        [31, "የአንድ ወገን ማስረጃ ብቻ ቅሬታን ለመዝጋት በቂ ነው።", "ሐሰት"],
+        [32, "Source Segregation ሳይኖር የጣቢያ መስፋፋት Recycling ያሳድጋል።", "ሐሰት"],
+        [33, "ከፍተኛ KPI ያለው ክፍል ሁልጊዜ የጥራት ክፍተት የለበትም።", "ሐሰት"],
+        [34, "PPE የአደጋ ስጋትን ይቀንሳል እንጂ የአሠራር ስህተትን ሙሉ በሙሉ አያስቀርም።", "እውነት"],
+        [35, "Asset Registry ቢቋረጥም Preventive Maintenance ውጤታማ ይሆናል።", "ሐሰት"],
+        [36, "የአደገኛ ቆሻሻ መዝገብ የተጠያቂነት ፍሰትን ለመለየት ይረዳል።", "እውነት"],
+        [37, "የተገልጋይ ቻርተር መኖር ብቻውን የአገልግሎት ጊዜን ያሳጥራል።", "ሐሰት"],
+        [38, "የማህበረሰብ ተሳትፎ ከተቋማዊ ክትትል ተነጥሎ መታየት አለበት።", "ሐሰት"],
+        [39, "Data Integrity ሳይረጋገጥ የተዘጋጀ ሪፖርት ለውሳኔ መሠረት መሆን የለበትም።", "እውነት"],
+        [40, "በሪፖርት መጻፍ ብቻ CAPA ተፈጽሟል ማለት ነው።", "ሐሰት"],
+        [41, "Circular Economy ከመቀነስ ይልቅ ማቃጠልን ያስቀድማል።", "ሐሰት"],
+        [42, "ግጭትን በማስረጃ መፍታት የተቋም መረጋጋትን ይደግፋል።", "እውነት"],
+        [43, "TNA የስልጠና ዘዴንና ቅድሚያንም ይወስናል።", "እውነት"],
+        [44, "Displacement የክትትል ዕቅድ መከለስ እንዳለበት ያሳያል።", "እውነት"],
+        [45, "Data Security ማለት መረጃን ለሁሉም ክፍት ማድረግ ነው።", "ሐሰት"]
+      ].map(([id, text, correct]) => ({
+        id,
+        type: "tf",
+        chapter: ((id - 1) % 4) + 1,
+        text: `${id}. ${text}`,
+        options: [
+          { key: "እውነት", label: "እውነት" },
+          { key: "ሐሰት", label: "ሐሰት" }
+        ],
+        correct
+      })),
+
+      // 10 አዛምድ (Match - እንደ ምርጫ Lock የሚሆን)
+      ...[
+        [46, "Waste Hierarchy", "በመነሻው ማስቀረትን ማስቀደም"],
+        [47, "Data Integrity", "መረጃ ሳይበረዝ መቆየቱን ማረጋገጥ"],
+        [48, "CAPA", "የኦዲት ክፍተት ማስተካከያ እርምጃ"],
+        [49, "False-positive KPI", "ቁጥር ከፍቶ የጥራት ክፍተት መኖር"],
+        [50, "Displacement effect", "በአንድ ቦታ ቀንሶ በሌላ መከሰት"],
+        [51, "Containment", "አደገኛ ቆሻሻ እንዳይፈስ መቆጣጠር"],
+        [52, "Equity", "በፍላጎትና ስጋት ሀብት ማመጣጠን"],
+        [53, "Ghost Asset", "በመዝገብ ያለ ግን በአካል የሌለ"],
+        [54, "SOP Adherence", "በተቀመጠ ስታንዳርድ መሥራት"],
+        [55, "Service Charter", "የአገልግሎት ስታንዳርድና ጊዜ ቃል"]
+      ].map(([id, term, matchAns]) => ({
+        id,
+        type: "match",
+        chapter: ((id - 1) % 4) + 1,
+        text: `${id}. አዛምድ — ${term}`,
+        options: [
+          { key: "ሀ", label: `ሀ) ${matchAns}` },
+          { key: "ለ", label: "ለ) የበጀት ቅነሳ መዝገብ" },
+          { key: "ሐ", label: "ሐ) የዕረፍት ቀናት ሰንጠረዥ" }
+        ],
+        correct: "ሀ"
+      })),
+
+      // 5 ግለፅ (Essay)
+      ...[
+        [56, "KPI 90% ሆኖ ቅሬታ የጨመረበትን ወረዳ ለመመርመር 3 diagnostic indicators እና CAPA ግለጽ።"],
+        [57, "Source Segregation በቤተሰብ ተጀምሮ በ Transfer Station የሚቀላቀልበትን ምክንያትና መፍትሔ አብራራ።"],
+        [58, "የቅሬታ ኮሚቴ ውሳኔ ፍትሃዊ እንዲሆን የማስረጃ ደረጃ፣ የጥቅም ግጭት መከላከያና ይግባኝ ግለጽ።"],
+        [59, "Asset Registry፣ Preventive Maintenance እና Field Audit ካልተቀናጁ የሚፈጠሩ 2 ስጋቶችን አብራራ።"],
+        [60, "Timeliness እና Quality/Safety የሚያመጣጥን የውሳኔ ማዕቀፍ ቅረጽ።"]
+      ].map(([id, text]) => ({
+        id,
+        type: "essay",
+        chapter: ((id - 1) % 4) + 1,
+        text: `${id}. ${text}`
+      }))
+    ];
+
+    const state = {
+      completedChapters: new Set(),
+      answered: {},       // { questionId: selectedKey }
+      correctCount: 0,
+      currentFilter: "all",
+      certs: JSON.parse(localStorage.getItem("yeka_certs_v1") || "[]")
+    };
+
+    function startPortal() {
+      const name = document.getElementById("nameInput").value.trim();
+      const email = document.getElementById("emailInput").value.trim();
+      if (!name || !email) {
+        alert("እባክዎ ኢሜይልና ሙሉ ስም ያስገቡ።");
+        return;
+      }
+      document.getElementById("authStatus").textContent = `✅ Connected: ${name} (${email})`;
+    }
+
+    function resetCandidate() {
+      document.getElementById("emailInput").value = "";
+      document.getElementById("nameInput").value = "";
+      document.getElementById("deptInput").value = "";
+      document.getElementById("authStatus").textContent = "";
+    }
+
+    function switchTab(tab) {
+      ["chapters", "exam", "certs"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    function toggleLang() {
+      const html = document.documentElement;
+      html.lang = html.lang === "am" ? "en" : "am";
+    }
+
+    function renderChapters() {
+      const el = document.getElementById("chaptersList");
+      el.innerHTML = CHAPTERS.map(ch => {
+        const done = state.completedChapters.has(ch.id);
+        return `
+          <div class="question-card">
+            <h3 style="margin:0 0 6px;">${ch.title}</h3>
+            <p style="margin:0 0 10px; color:var(--muted);">${ch.summary}</p>
+            <button class="${done ? "btn-success" : "btn-primary"}" onclick="completeChapter(${ch.id})">
+              ${done ? "✅ ተጠናቋል" : "ምዕራፉን አጠናቅ (Quiz Pass)"}
+            </button>
+          </div>
+        `;
+      }).join("");
+      updateProgress();
+    }
+
+    function completeChapter(id) {
+      state.completedChapters.add(id);
+      renderChapters();
+    }
+
+    function updateProgress() {
+      const count = state.completedChapters.size;
+      const pct = Math.round((count / CHAPTERS.length) * 100);
+      document.getElementById("progressText").textContent = `${count} / ${CHAPTERS.length} ምዕራፎች (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function filterExam(type) {
+      state.currentFilter = type;
+      renderExam();
+    }
+
+    function renderExam() {
+      const container = document.getElementById("examContainer");
+      const list = state.currentFilter === "all"
+        ? QUESTIONS
+        : QUESTIONS.filter(q => q.type === state.currentFilter);
+
+      container.innerHTML = list.map(q => {
+        const isAnswered = state.answered[q.id] !== undefined;
+        const selectedKey = state.answered[q.id];
+
+        if (q.type === "essay") {
+          return `
+            <div class="question-card">
+              <div class="q-meta">ምዕራፍ ${q.chapter} • ግለፅ</div>
+              <div style="font-weight:600; margin-bottom:8px;">${q.text}</div>
+              <textarea rows="3" placeholder="መልስዎን እዚህ ይጻፉ..."></textarea>
+            </div>
+          `;
+        }
+
+        const buttonsHtml = q.options.map(opt => {
+          let cls = "option-btn";
+          let badge = "";
+          if (isAnswered) {
+            cls += " locked";
+            if (opt.key === q.correct) {
+              cls += " correct";
+              badge = " ✅";
+            } else if (opt.key === selectedKey && selectedKey !== q.correct) {
+              cls += " wrong";
+              badge = " ❌";
+            }
+          }
+          return `
+            <button
+              class="${cls}"
+              data-value="${opt.key}"
+              ${isAnswered ? "disabled" : ""}
+              onclick="selectAnswer(${q.id}, '${opt.key}')"
+            >${opt.label}${badge}</button>
+          `;
+        }).join("");
+
+        const feedbackText = isAnswered
+          ? (selectedKey === q.correct
+              ? `<div class="feedback" style="color:var(--success);">✅ ትክክል! (ተቆልፏል — ድጋሜ መቀየር አይቻልም)</div>`
+              : `<div class="feedback" style="color:var(--danger);">❌ ስህተት! ትክክለኛው መልስ፡ ${q.correct} (ተቆልፏል)</div>`)
+          : "";
+
+        return `
+          <div class="question-card" id="q-card-${q.id}">
+            <div class="q-meta">ምዕራፍ ${q.chapter} • ${q.type.toUpperCase()}</div>
+            <div style="font-weight:600;">${q.text}</div>
+            <div class="options-grid">${buttonsHtml}</div>
+            ${feedbackText}
+          </div>
+        `;
+      }).join("");
+
+      updateLiveScore();
+    }
+
+    // ክሊክ ሲደረግ ✅/❌ ያሳያል እና ከመለሰ በኋላ Lock ያደርጋል
+    function selectAnswer(questionId, selectedKey) {
+      if (state.answered[questionId] !== undefined) return;
+      const q = QUESTIONS.find(item => item.id === questionId);
+      if (!q) return;
+
+      state.answered[questionId] = selectedKey;
+      if (selectedKey === q.correct) {
+        state.correctCount += 1;
+      }
+      renderExam();
+    }
+
+    function updateLiveScore() {
+      const gradableTotal = QUESTIONS.filter(q => q.type !== "essay").length; // 55
+      document.getElementById("liveScore").textContent =
+        `ውጤት፡ ${state.correctCount} / ${gradableTotal} (ተመለሱ፡ ${Object.keys(state.answered).length} / ${gradableTotal})`;
+    }
+
+    function submitExam() {
+      const gradableTotal = QUESTIONS.filter(q => q.type !== "essay").length;
+      const pct = ((state.correctCount / gradableTotal) * 100).toFixed(1);
+      const passed = pct >= 70;
+      const name = document.getElementById("nameInput").value.trim() || "ተፈታኝ";
+      const dept = document.getElementById("deptInput").value.trim() || "የየካ ክ/ከተማ";
+
+      document.getElementById("finalResult").innerHTML = passed
+        ? `<span style="color:var(--success);">🎉 አልፈዋል! ውጤት፡ ${pct}%</span>`
+        : `<span style="color:var(--danger);">⚠️ አላለፉም። ውጤት፡ ${pct}% (ማለፊያ 70%+)</span>`;
+
+      if (passed) {
+        state.certs.push({
+          id: "YK-" + Date.now().toString().slice(-6),
+          name,
+          dept,
+          score: pct,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        localStorage.setItem("yeka_certs_v1", JSON.stringify(state.certs));
+        renderCerts();
+      }
+    }
+
+    function renderCerts() {
+      document.getElementById("certCount").textContent = state.certs.length;
+      document.getElementById("certTableBody").innerHTML = state.certs.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${c.name}</td>
+          <td>${c.dept}</td>
+          <td>${c.score}%</td>
+          <td>${c.date}</td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(state.certs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "yeka-certificates-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderChapters();
+    renderExam();
+    renderCerts();
+  </script>
+</body>
+</html>
